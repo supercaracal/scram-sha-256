@@ -62,6 +62,19 @@ jobs:
         with:
           version: "latest"
           install-go: false
+  goreleaser:
+    name: GoReleaser
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+      - name: Check GoReleaser config
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: '~> v2'
+          args: check
   profiling:
     name: Profiling
     timeout-minutes: 5
