@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"fmt"
 	"io"
 	"os"
@@ -21,16 +22,20 @@ func readViaTerminal(fd int) ([]byte, error) {
 	return passwd, nil
 }
 
-func readViaPipeline() ([]byte, error) {
-	r := bufio.NewReader(os.Stdin)
-	passwd, err := r.ReadBytes('\n')
+// readViaPipeline reads the first line from r and strips a single line
+// terminator ("\n" or "\r\n"). A trailing "\r" without "\n" (input ends at
+// EOF) is kept as part of the password, as is any other whitespace.
+func readViaPipeline(r io.Reader) ([]byte, error) {
+	passwd, err := bufio.NewReader(r).ReadBytes('\n')
 	if err == io.EOF {
 		return passwd, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	return passwd[0 : len(passwd)-1], nil
+	passwd = bytes.TrimSuffix(passwd, []byte("\n"))
+	passwd = bytes.TrimSuffix(passwd, []byte("\r"))
+	return passwd, nil
 }
 
 func getRawPassword(args []string) ([]byte, error) {
@@ -41,7 +46,7 @@ func getRawPassword(args []string) ([]byte, error) {
 	if term.IsTerminal(fd) {
 		return readViaTerminal(fd)
 	}
-	return readViaPipeline()
+	return readViaPipeline(os.Stdin)
 }
 
 func main() {
