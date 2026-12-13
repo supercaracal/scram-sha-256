@@ -10,6 +10,8 @@ package pgpasswd
 //
 // Portions Copyright (c) 2017-2026, PostgreSQL Global Development Group
 //
+// Portions Copyright (c) 1994, The Regents of the University of California
+//
 // Permission to use, copy, modify, and distribute this software and its
 // documentation for any purpose, without fee, and without a written agreement
 // is hereby granted, provided that the above copyright notice and this
