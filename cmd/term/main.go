@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -38,8 +39,13 @@ func readViaPipeline(r io.Reader) ([]byte, error) {
 	return passwd, nil
 }
 
+var errTooManyArgs = errors.New("too many arguments: quote the password if it contains spaces")
+
 func getRawPassword(args []string) ([]byte, error) {
-	if len(args) > 1 {
+	if len(args) > 2 {
+		return nil, errTooManyArgs
+	}
+	if len(args) == 2 {
 		return []byte(args[1]), nil
 	}
 	fd := int(syscall.Stdin)
