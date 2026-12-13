@@ -59,6 +59,11 @@ func getSHA256Sum(key []byte) []byte {
 }
 
 func encrypt(raw, salt []byte, iter, keyLen int) (string, error) {
+	// If SASLprep fails, PostgreSQL uses the original password as is.
+	if prepped, ok := saslprep(raw); ok {
+		raw = prepped
+	}
+
 	digestKey, err := pbkdf2.Key(sha256.New, string(raw), salt, iter, keyLen)
 	if err != nil {
 		return "", err
