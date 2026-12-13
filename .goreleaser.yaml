@@ -31,3 +31,7 @@ builds:
 archives:
   - name_template: '{{ .ProjectName }}-{{ .Os }}-{{ .Arch }}{{ with .Arm }}-v{{ . }}{{ end }}'
     format: binary
+
+# https://goreleaser.com/customization/changelog/
+changelog:
+  use: github-native
