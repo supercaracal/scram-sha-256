@@ -170,7 +170,17 @@ jobs:
           PGPASSWORD: test
 
       - name: Test login failure
-        run: psql -c 'SELECT user' || echo 'login failed as expected'
+        run: |
+          if out=$(psql -c 'SELECT user' 2>&1); then
+            echo "$out"
+            echo 'unexpected login success with a wrong password'
+            exit 1
+          fi
+          echo "$out"
+          if ! grep -q 'password authentication failed' <<< "$out"; then
+            echo 'login failed for a reason other than password authentication'
+            exit 1
+          fi
         env:
           PGUSER: test
           PGPASSWORD: wrong
