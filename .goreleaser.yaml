@@ -1,3 +1,5 @@
+version: 2
+
 project_name: scram-sha-256
 
 # https://goreleaser.com/customization/build/
@@ -30,4 +32,17 @@ builds:
 # https://goreleaser.com/customization/archive/
 archives:
   - name_template: '{{ .ProjectName }}-{{ .Os }}-{{ .Arch }}{{ with .Arm }}-v{{ . }}{{ end }}'
-    format: binary
+    formats:
+      - binary
+
+# https://goreleaser.com/customization/publish/scm/
+release:
+  # Reuse the draft left by a failed run instead of creating another one.
+  use_existing_draft: true
+  preflight:
+    # Stop before building if the tag is already published as an immutable release.
+    fail_on_error: true
+
+# https://goreleaser.com/customization/changelog/
+changelog:
+  use: github-native
