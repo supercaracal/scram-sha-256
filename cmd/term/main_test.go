@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
@@ -15,13 +16,14 @@ func TestGetRawPassword(t *testing.T) {
 		{[]string{""}, "", nil},
 		{[]string{"", ""}, "", nil},
 		{[]string{"", "dummy"}, "dummy", nil},
+		{[]string{"", "my", "secret"}, "", errTooManyArgs},
 	}
 
 	for n, c := range cases {
 		if got, err := getRawPassword(c.args); c.err == nil && err != nil {
 			t.Errorf("%d: %s", n, err)
-		} else if c.err != nil && err == nil {
-			t.Errorf("%d: expected error: %s", n, c.err)
+		} else if c.err != nil && !errors.Is(err, c.err) {
+			t.Errorf("%d: want error: %v, got: %v", n, c.err, err)
 		} else if string(got) != c.want {
 			t.Errorf("%d: want: %s, got: %s", n, c.want, got)
 		}
