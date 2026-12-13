@@ -1,3 +1,5 @@
+version: 2
+
 project_name: scram-sha-256
 
 # https://goreleaser.com/customization/build/
@@ -30,7 +32,8 @@ builds:
 # https://goreleaser.com/customization/archive/
 archives:
   - name_template: '{{ .ProjectName }}-{{ .Os }}-{{ .Arch }}{{ with .Arm }}-v{{ . }}{{ end }}'
-    format: binary
+    formats:
+      - binary
 
 # https://goreleaser.com/customization/publish/scm/
 release:
