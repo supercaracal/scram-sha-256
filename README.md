@@ -8,6 +8,9 @@ scram-sha-256
 A tool for encrypting PostgreSQL passwords with [SCRAM-SHA-256](https://www.postgresql.org/docs/current/auth-password.html).
 You can encrypt your password with the command-line tool or on the [web page](https://supercaracal.github.io/scram-sha-256/).
 
+Like PostgreSQL, the password is normalized with [SASLprep](https://datatracker.ietf.org/doc/html/rfc4013) before hashing.
+If it contains prohibited characters or is not valid UTF-8, the raw bytes are used as is.
+
 ## Installation
 Download a binary from the [releases page](https://github.com/supercaracal/scram-sha-256/releases).
 

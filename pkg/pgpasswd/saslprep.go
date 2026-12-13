@@ -4,6 +4,7 @@ package pgpasswd
 // @see https://github.com/postgres/postgres/blob/ce43880d3b2c5cd2ba773c11cc75789933924c6c/src/interfaces/libpq/fe-auth-scram.c#L909-L953
 
 import (
+	"slices"
 	"sort"
 	"unicode/utf8"
 
@@ -55,19 +56,15 @@ func saslprep(raw []byte) ([]byte, bool) {
 	}
 
 	// 4) Check bidi
-	for _, r := range mapped {
-		if !inTable(r, randALCatRanges) {
-			continue
-		}
-		for _, r := range mapped {
-			if inTable(r, lCatRanges) {
-				return nil, false
-			}
-		}
-		if !inTable(mapped[0], randALCatRanges) || !inTable(mapped[len(mapped)-1], randALCatRanges) {
+	isRandALCat := func(r rune) bool { return inTable(r, randALCatRanges) }
+	isLCat := func(r rune) bool { return inTable(r, lCatRanges) }
+	if slices.ContainsFunc(mapped, isRandALCat) {
+		if slices.ContainsFunc(mapped, isLCat) {
 			return nil, false
 		}
-		break
+		if !isRandALCat(mapped[0]) || !isRandALCat(mapped[len(mapped)-1]) {
+			return nil, false
+		}
 	}
 
 	// 2) Normalize

@@ -82,6 +82,10 @@ func encrypt(raw, salt []byte, iter, keyLen int) (string, error) {
 }
 
 // Encrypt encrypts a raw password using SCRAM-SHA-256.
+//
+// The password is normalized with SASLprep (RFC 4013) like PostgreSQL does.
+// If it contains prohibited characters or is not valid UTF-8, the raw bytes
+// are used as is, also like PostgreSQL.
 func Encrypt(raw []byte) (string, error) {
 	if len(raw) == 0 {
 		return "", nil
