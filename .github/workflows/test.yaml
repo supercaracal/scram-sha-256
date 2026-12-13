@@ -184,3 +184,39 @@ jobs:
         env:
           PGUSER: test
           PGPASSWORD: wrong
+
+      # libpq applies SASLprep to the password at login, so the hash must be
+      # built from the SASLprep-normalized password to match.
+      - name: Test non-ASCII passwords
+        run: |
+          psql -U postgres -c 'CREATE ROLE test_utf8 WITH LOGIN'
+
+          # check <password to hash> <password to log in with> <ok|ng>
+          check() {
+            local hash out
+            hash=$(./cmd/term/encrypt "$1")
+            psql -U postgres -v ON_ERROR_STOP=1 -v hash="$hash" <<< "ALTER ROLE test_utf8 PASSWORD :'hash'" > /dev/null
+            if out=$(PGPASSWORD="$2" psql -U test_utf8 -c 'SELECT user' 2>&1); then
+              result=ok
+            else
+              result=ng
+            fi
+            if [[ "$result" != "$3" ]]; then
+              echo "$out"
+              echo "FAIL: hash of '$1', login with '$2': want $3, got $result"
+              return 1
+            fi
+            echo "ok: hash of '$1', login with '$2': $result"
+          }
+
+          failed=0
+          check 'Ｐａｓｓ'         'Ｐａｓｓ'         ok || failed=1 # fullwidth
+          check 'Ｐａｓｓ'         'Pass'             ok || failed=1 # NFKC-equivalent ASCII
+          check $'a b'        'a b'              ok || failed=1 # no-break space
+          check $'pa­ss'      'pass'             ok || failed=1 # soft hyphen
+          check 'ﾊﾟｽﾜｰﾄﾞ'          'パスワード'       ok || failed=1 # halfwidth katakana
+          check $'\U0001f511abc'   $'\U0001f511abc'   ok || failed=1 # emoji: raw-bytes fallback
+          check 'Ｐａｓｓ'         'Pasx'             ng || failed=1 # wrong password
+          exit $failed
+        env:
+          PGPASSWORD: postgres
