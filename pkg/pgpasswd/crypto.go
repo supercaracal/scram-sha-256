@@ -76,7 +76,7 @@ func encrypt(raw, salt []byte, iter, keyLen int) (string, error) {
 	), nil
 }
 
-// Encrypt encrypts a raw password with scram-sha-256
+// Encrypt encrypts a raw password using SCRAM-SHA-256.
 func Encrypt(raw []byte) (string, error) {
 	if len(raw) == 0 {
 		return "", nil

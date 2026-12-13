@@ -30,8 +30,8 @@ bench:
 prof: PKG ?= pgpasswd
 prof: TYPE ?= mem
 prof:
-	@if [ -z "${PKG}" ]; then echo 'empty variable: PKG'; exit 1; fi
-	@if [ -z "${TYPE}" ]; then echo 'empty variable: TYPE'; exit 1; fi
+	@if [ -z "${PKG}" ]; then echo 'PKG is empty'; exit 1; fi
+	@if [ -z "${TYPE}" ]; then echo 'TYPE is empty'; exit 1; fi
 	@if [ ! -d "./pkg/${PKG}" ]; then echo 'package not found: ${PKG}'; exit 1; fi
 	@go test -bench=. -run=NONE -${TYPE}profile=${TYPE}.out ./pkg/${PKG}
 	@go tool pprof -text -nodecount=10 ${PKG}.test ${TYPE}.out

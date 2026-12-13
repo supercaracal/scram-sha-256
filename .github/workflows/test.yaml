@@ -145,7 +145,7 @@ jobs:
       - name: Build
         run: make term
 
-      - name: Create role for test
+      - name: Create a test role
         run: |
           echo -n "CREATE ROLE test WITH LOGIN PASSWORD " >> $SQL_FILE_PATH
           echo -n "'"                                     >> $SQL_FILE_PATH
@@ -157,7 +157,7 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
 
-      - name: Check roles out
+      - name: List roles
         run: psql -c 'SELECT usename, passwd FROM pg_catalog.pg_shadow'
         env:
           PGUSER: postgres
@@ -169,8 +169,8 @@ jobs:
           PGUSER: test
           PGPASSWORD: test
 
-      - name: Test login fail
-        run: psql -c 'SELECT user' || echo 'fail ok'
+      - name: Test login failure
+        run: psql -c 'SELECT user' || echo 'login failed as expected'
         env:
           PGUSER: test
           PGPASSWORD: wrong
