@@ -1,4 +1,6 @@
 /cmd/term/encrypt
 /cmd/debug/server
+/docs/encrypt.wasm
+/docs/wasm_exec.js
 *.test
 *.out
