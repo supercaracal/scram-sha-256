@@ -37,7 +37,7 @@ prof:
 	@go tool pprof -text -nodecount=10 ${PKG}.test ${TYPE}.out
 
 clean:
-	@rm -f cmd/term/encrypt cmd/debug/server *.test *.out
+	@rm -f cmd/term/encrypt cmd/debug/server docs/encrypt.wasm docs/wasm_exec.js *.test *.out
 
 cmd/term/encrypt: cmd/term/main.go
 	$(call go-build)
@@ -52,7 +52,7 @@ docs/encrypt.wasm: cmd/wasm/main.go
 	$(call go-build)
 
 docs/wasm_exec.js: $(shell go env GOROOT)/lib/wasm/wasm_exec.js
-	@cp $^ $@
+	@cp -f $^ $@
 
 .PHONY: build term wasm test lint bench prof clean \
-	cmd/term/encrypt docs/encrypt.wasm
+	cmd/term/encrypt docs/encrypt.wasm docs/wasm_exec.js
